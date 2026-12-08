@@ -3,13 +3,13 @@
 from __future__ import annotations
 
 import argparse
+import json
+import logging
+import re
 from collections import Counter, defaultdict
 from dataclasses import asdict, dataclass, field
 from datetime import datetime, timedelta
-import json
-import logging
 from pathlib import Path
-import re
 
 from shared.student import GROUP_NAME, STUDENT_NAME, VARIANT_NUMBER
 
@@ -90,7 +90,9 @@ def parse_auth_log(path: Path, year: int | None = None) -> list[AuthEvent]:
     if not path.exists():
         raise FileNotFoundError(f"Файл журналу не знайдено: {path}")
     if not path.is_file():
-        raise IsADirectoryError(f"Вказаний шлях є директорією, а не файлом: {path}")
+        raise IsADirectoryError(
+            f"Вказаний шлях є директорією, а не файлом: {path}"
+        )
 
     reference_year = year or datetime.now().year
     events: list[AuthEvent] = []
@@ -131,7 +133,9 @@ def parse_auth_log(path: Path, year: int | None = None) -> list[AuthEvent]:
         logger.error("Відмовлено в доступі при читанні файлу: %s", path)
         raise
     except OSError as err:
-        logger.error("Помилка вводу/виводу при читанні файлу %s: %s", path, err)
+        logger.error(
+            "Помилка вводу/виводу при читанні файлу %s: %s", path, err
+        )
         raise
 
     return events
@@ -248,7 +252,9 @@ def save_report(report: dict, output: Path) -> None:
         content = json.dumps(report, ensure_ascii=False, indent=2)
         output.write_text(content, encoding="utf-8")
     except PermissionError:
-        logger.error("Відмовлено в доступі при записі звіту у файл: %s", output)
+        logger.error(
+            "Відмовлено в доступі при записі звіту у файл: %s", output
+        )
         raise
     except (TypeError, ValueError) as err:
         logger.error("Помилка серіалізації даних у JSON: %s", err)
@@ -302,7 +308,12 @@ def run(args: argparse.Namespace) -> int:
     logger.info("Loading authentication log from %s...", source)
     try:
         events = parse_auth_log(source)
-    except (FileNotFoundError, IsADirectoryError, PermissionError, OSError) as error:
+    except (
+        FileNotFoundError,
+        IsADirectoryError,
+        PermissionError,
+        OSError,
+    ) as error:
         logger.error("Не вдалося обробити файл: %s", error)
         return 1
 
